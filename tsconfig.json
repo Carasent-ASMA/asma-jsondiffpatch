@@ -4,6 +4,7 @@
         "types": ["node"],
         "declaration": true,
         "outDir": "lib",
+        "rootDir": "src",
         "isolatedModules": true,
         "skipLibCheck": false,
 
