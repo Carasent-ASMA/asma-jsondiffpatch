@@ -593,6 +593,32 @@ describe('DiffPatcher', () => {
                 )
             }
 
+            // ASMA-9517: values were escaped, object keys were not, and a key is also written into
+            // the data-key attribute. A quote there ends the attribute and the rest is parsed as
+            // markup, so a key is escaped exactly like a value.
+            it('escapes an object key, in the attribute and in the property name', () => {
+                const key = '"><img src=x onerror=alert(1)>'
+                const format = formatter.format(
+                    instance.diff({ [key]: 'before' }, { [key]: 'after' }) as jsondiffpatch.Delta,
+                )
+
+                expect(format).toBeDefined()
+                // The payload survives as inert text; what must not survive is a tag or an
+                // attribute boundary. `onerror=alert(1)` inside escaped text is just characters.
+                expect(format).not.toContain('<img')
+                expect(format).toContain('&quot;&gt;&lt;img src=x onerror=alert(1)&gt;')
+                // The attribute still ends where the formatter put its closing quote.
+                expect(format).toContain('data-key="&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"')
+            })
+
+            it('escapes a key that is only an ampersand', () => {
+                const format = formatter.format(
+                    instance.diff({ 'a&b': 1 }, { 'a&b': 2 }) as jsondiffpatch.Delta,
+                )
+
+                expect(format).toContain('a&amp;b')
+            })
+
             it('should format Chinese', () => {
                 const before = '喵星人最可爱最可爱最可爱喵星人最可爱最可爱最可爱'
                 const after = '汪星人最可爱最可爱最可爱喵星人meow最可爱最可爱最可爱'

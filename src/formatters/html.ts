@@ -21,7 +21,9 @@ interface HtmlFormatterContext extends BaseFormatterContext {
 class HtmlFormatter extends BaseFormatter<HtmlFormatterContext> {
     typeFormattterErrorFormatter(context: HtmlFormatterContext, err: unknown) {
         // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-        context.out(`<pre class="jsondiffpatch-error">${err}</pre>`)
+        // An error message can carry the value that failed to format, so it is escaped like any
+        // other data before it reaches the page (ASMA-9517).
+        context.out(`<pre class="jsondiffpatch-error">${htmlEscape(`${err}`)}</pre>`)
     }
 
     formatValue(context: HtmlFormatterContext, value: unknown) {
@@ -72,9 +74,13 @@ class HtmlFormatter extends BaseFormatter<HtmlFormatterContext> {
         nodeType: NodeType,
     ) {
         const nodeClass = `jsondiffpatch-${type}${nodeType ? ` jsondiffpatch-child-node-type-${nodeType}` : ''}`
+        // A key is data, not markup. Values already go through htmlEscape; keys did not, and this
+        // one lands inside an attribute as well as in text, so an unescaped quote would end the
+        // attribute and everything after it would be parsed as markup (ASMA-9517).
+        const key = htmlEscape(String(leftKey))
         context.out(
-            `<li class="${nodeClass}" data-key="${leftKey}">` +
-                `<div class="jsondiffpatch-property-name">${leftKey}</div>`,
+            `<li class="${nodeClass}" data-key="${key}">` +
+                `<div class="jsondiffpatch-property-name">${key}</div>`,
         )
     }
 
