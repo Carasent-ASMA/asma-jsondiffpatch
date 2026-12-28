@@ -2,6 +2,11 @@
   "compilerOptions": {
     "target": "es6",
     "module": "node16",
+    // src/formatters/base.ts imports 'src/filters/arrays.js'. The root tsconfig maps "*" to "./*",
+    // so the build resolves it; this config had no baseUrl or paths, so ts-jest failed to compile
+    // and NO test in the repository ran at all (ASMA-9517).
+    "baseUrl": "..",
+    "paths": { "*": ["./*"] },
     "types": ["jest"],
     "isolatedModules": true,
     "esModuleInterop": true,
