@@ -611,6 +611,22 @@ describe('DiffPatcher', () => {
                 expect(format).toContain('data-key="&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"')
             })
 
+            // ASMA-9517 follow-up, raised by the PR desk. A delta this library computes always has
+            // a number as the array-move destination, but ShowOverride formats a delta fetched from
+            // storage, so its shape is whatever was stored. Escaping removes the assumption.
+            it('escapes an array move destination that is not a number', () => {
+                // An array move lives inside an array delta: `_<from>: [value, destination, 3]`.
+                const delta = {
+                    _t: 'a',
+                    _0: ['moved item', '"><img src=x onerror=alert(1)>', 3],
+                } as unknown as jsondiffpatch.Delta
+                const format = formatter.format(delta)
+
+                expect(format).toBeDefined()
+                expect(format).not.toContain('<img')
+                expect(format).toContain('&quot;&gt;&lt;img src=x onerror=alert(1)&gt;')
+            })
+
             it('escapes a key that is only an ampersand', () => {
                 const format = formatter.format(
                     instance.diff({ 'a&b': 1 }, { 'a&b': 2 }) as jsondiffpatch.Delta,
