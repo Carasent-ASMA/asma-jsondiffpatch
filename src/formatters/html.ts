@@ -137,7 +137,12 @@ class HtmlFormatter extends BaseFormatter<HtmlFormatterContext> {
     format_moved(context: HtmlFormatterContext, delta: MovedDelta | HashArrayMovedDelta) {
         context.out('<div class="jsondiffpatch-value">')
         this.formatValue(context, delta[0])
-        context.out(`</div><div class="jsondiffpatch-moved-destination">${delta[1]}</div>`)
+        // The destination index is a number in a delta this library computed, but a delta can also
+        // arrive from storage or over the network, where its shape is whatever the sender wrote.
+        // Escaping costs nothing and removes the assumption (ASMA-9517).
+        context.out(
+            `</div><div class="jsondiffpatch-moved-destination">${htmlEscape(String(delta[1]))}</div>`,
+        )
 
         // draw an SVG arrow from here to move destination
         context.out(
